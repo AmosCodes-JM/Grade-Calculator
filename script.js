@@ -9,11 +9,11 @@ const defaultRow = table.querySelector("#default");
 
 
 
-
 /* -----------Table Controls----------- */
 // Delete default Row
 defaultRow.remove()
 // New Row Element Function
+
 const addGrade = (subject, score, letter) => {
     const row = document.createElement("tr");
     row.className = "grade-row border-t border-slate-100";
@@ -28,15 +28,18 @@ const addGrade = (subject, score, letter) => {
     `;
     tableBody.prepend(row);
 }
+
+// Event for Adding Rows to the table
 const gradeLetter = tableBody.querySelector(".letter");
 form.addEventListener("submit", (e) => {
     e.preventDefault();
 
+    // Get input data from the page Form 
     const formData = {
         subject: subjectInput.value.trim(),
         score: scoreInput.value.trim()
     }
-
+    // Store Input data in Variables for data access
     const userSubject = formData.subject;
     const userScore = Number(formData.score);
 
@@ -47,26 +50,30 @@ form.addEventListener("submit", (e) => {
         if (score >= 70) return "C";
         if (score >= 60) return "D";
         if (score < 60) return "F";
-   }
-   const  letter = getLetter(userScore);
+    }
+    // Variable for storing checked grade letters 
+    const letter = getLetter(userScore);
 
-    // Input validation 
+    // Form Input validation 
     if (
         userSubject !== "" &&
         formData.score !== "" &&
         userScore >= 0 &&
         userScore <= 100
     ) {
-    // Hide Error Message 
+    // Hide Error Message on vaild input entry
         formErrorMsg.classList.add("hidden");
         addGrade(userSubject, userScore, letter);
         form.reset();
     } else {
-        // Display Error Message
+        // Display Error Message on invalid input entry
         formErrorMsg.classList.remove("hidden");
     }
 
 })
+
+// Event for removing rows from table 
+
 
 // Object for storing creating new table row 
 
