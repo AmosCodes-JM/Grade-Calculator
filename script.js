@@ -2,14 +2,69 @@
 const form = document.querySelector("#grade-form");
 const subjectInput = form.querySelector("#subject-input");
 const scoreInput = form.querySelector("#score-input");
-const formData = {
-    subject: subjectInput.value.trim(),
-    score: scoreInput.value.trim()
-}
+const formErrorMsg = form.querySelector("#error-message");
+const table = document.querySelector("table");
+const tableBody = table.querySelector("#grades-body");
+const defaultRow = table.querySelector("#default");
 
+
+
+
+/* -----------Table Controls----------- */
+// Delete default Row
+defaultRow.remove()
+// New Row Element Function
+const addGrade = (subject, score, letter) => {
+    const row = document.querySelector("tr");
+
+    row.innerHTML =
+    `
+        <td class="px-4 py-3">${subject}</td>
+        <td class="px-4 py-3">${score}</td>
+        <td class="px-4 py-3"><span class="letter">${letter}</span></td>
+        <td class="px-4 py-3 text-right">
+            <button class="delete-btn text-red-500 hover:underline">Delete</button>
+        </td>
+    `;
+    tableBody.append(row);
+}
 
 form.addEventListener("submit", (e) => {
     e.preventDefault();
-    console.log("Button CLicked! (formSubmission)");
+
+    const formData = {
+        subject: subjectInput.value.trim(),
+        score: scoreInput.value.trim()
+    }
+
+    const userSubject = formData.subject;
+    const userScore = Number(formData.score);
+    // Input validation 
+    if (
+        userSubject !== "" &&
+        formData.score !== "" &&
+        userScore >= 0 &&
+        userScore <= 100
+    ) {
+    // Hide Error Message 
+    formErrorMsg.classList.add("hidden");
+        addGrade(userSubject, userScore, null);
+        form.reset();
+    } else {
+        // Display Error Message
+        formErrorMsg.classList.remove("hidden");
+    }
+
 })
+
+// Object for storing creating new table row 
+
+// 
+/* -----------Form Controls----------- */
+
+
+/* -----------Summary Controls----------- */
+
+
+/* -----------Result Controls----------- */
 
