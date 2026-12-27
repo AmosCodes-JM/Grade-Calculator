@@ -6,6 +6,7 @@ const formErrorMsg = form.querySelector("#error-message");
 const table = document.querySelector("table");
 const tableBody = table.querySelector("#grades-body");
 const defaultRow = table.querySelector("#default");
+const row = document.createElement("tr");
 
 
 
@@ -15,7 +16,6 @@ defaultRow.remove()
 // New Row Element Function
 
 const addGrade = (subject, score, letter) => {
-    const row = document.createElement("tr");
     row.className = "grade-row border-t border-slate-100";
     row.innerHTML =
     `
@@ -29,6 +29,21 @@ const addGrade = (subject, score, letter) => {
     tableBody.prepend(row);
 }
 
+// Storing form data using an array of objects
+const grades = [
+    {subject: subjectInput.value.trim(), scores: Number(scoreInput.value.trim())},
+]
+
+const renderGrades = () => {
+    row.innerHTML = "";
+
+    grades.forEach((grade) => {
+        const rowData = document.createElement("td");
+        rowData.textContent = `${grade.subject}`
+        row.prepend(rowData);
+    });
+}
+renderGrades();
 // Event for Adding Rows to the table
 const gradeLetter = tableBody.querySelector(".letter");
 form.addEventListener("submit", (e) => {
