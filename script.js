@@ -73,7 +73,13 @@ form.addEventListener("submit", (e) => {
 })
 
 // Event for removing rows from table 
-
+tableBody.addEventListener("click", (e) => {
+    const deleteBtn = e.target.closest("button");
+    if (!deleteBtn) return;
+    const targetRow = tableBody.querySelector("tr");
+    targetRow.remove();
+    console.log("delete button clicked")
+})
 
 // Object for storing creating new table row 
 
