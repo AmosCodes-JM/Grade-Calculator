@@ -15,8 +15,8 @@ const defaultRow = table.querySelector("#default");
 defaultRow.remove()
 // New Row Element Function
 const addGrade = (subject, score, letter) => {
-    const row = document.querySelector("tr");
-
+    const row = document.createElement("tr");
+    row.className = "grade-row border-t border-slate-100";
     row.innerHTML =
     `
         <td class="px-4 py-3">${subject}</td>
@@ -26,9 +26,9 @@ const addGrade = (subject, score, letter) => {
             <button class="delete-btn text-red-500 hover:underline">Delete</button>
         </td>
     `;
-    tableBody.append(row);
+    tableBody.prepend(row);
 }
-
+const gradeLetter = tableBody.querySelector(".letter");
 form.addEventListener("submit", (e) => {
     e.preventDefault();
 
@@ -39,6 +39,17 @@ form.addEventListener("submit", (e) => {
 
     const userSubject = formData.subject;
     const userScore = Number(formData.score);
+
+    // Adding functionaility for checking scores 
+   const getLetter = (score) => {
+        if (score >= 90) return "A";
+        if (score >= 80) return "B";
+        if (score >= 70) return "C";
+        if (score >= 60) return "D";
+        if (score < 60) return "F";
+   }
+   const  letter = getLetter(userScore);
+
     // Input validation 
     if (
         userSubject !== "" &&
@@ -47,8 +58,8 @@ form.addEventListener("submit", (e) => {
         userScore <= 100
     ) {
     // Hide Error Message 
-    formErrorMsg.classList.add("hidden");
-        addGrade(userSubject, userScore, null);
+        formErrorMsg.classList.add("hidden");
+        addGrade(userSubject, userScore, letter);
         form.reset();
     } else {
         // Display Error Message
