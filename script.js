@@ -1,117 +1,101 @@
-// Reading Input form user 
 const form = document.querySelector("#grade-form");
-const subjectInput = form.querySelector("#subject-input");
-const scoreInput = form.querySelector("#score-input");
-const formErrorMsg = form.querySelector("#error-message");
-const table = document.querySelector("table");
-const tableBody = table.querySelector("#grades-body");
-const defaultRow = table.querySelector("#default");
+const subjectInput = document.querySelector("#subject-input");
+const scoreInput = document.querySelector("#score-input");
+const errorMsg = document.querySelector("#error-message");
+const tableBody = document.querySelector("#grades-body");
+const emptyState = document.querySelector("#empty-state");
+const countEl = document.querySelector("#count");
+const averageEl = document.querySelector("#average");
+const highestEl = document.querySelector("#highest");
+const lowestEl = document.querySelector("#lowest");
+const clearBtn = document.querySelector("#clear-btn");
 
+// The data. The page is always drawn from this array.
+let grades = [];
 
-
-/* -----------Table Controls----------- */
-// Delete default Row
-defaultRow.remove()
-// New Row Element Function
-
-// Storing form data using an array of objects
-const grades = []; // Array should Start Empty
 const getLetter = (score) => {
-    // Adding functionaility for checking scores 
-    if (score >= 90) return "A";
-    if (score >= 80) return "B";
-    if (score >= 70) return "C";
-    if (score >= 60) return "D";
-    if (score < 60) return "F";
-    // Variable for storing checked grade letters 
-    const letter = getLetter(userScore);
+  if (score >= 90) return "A";
+  if (score >= 80) return "B";
+  if (score >= 70) return "C";
+  if (score >= 60) return "D";
+  return "F";
+};
 
-    // Form Input validation 
-    if (
-        userSubject !== "" &&
-        formData.score !== "" &&
-        userScore >= 0 &&
-        userScore <= 100
-    ) {
-    // Hide Error Message on vaild input entry
-        formErrorMsg.classList.add("hidden");
-        addGrade(userSubject, userScore, letter);
-        form.reset();
-    } else {
-        // Display Error Message on invalid input entry
-        formErrorMsg.classList.remove("hidden");
-    }
+const renderStats = () => {
+  countEl.textContent = grades.length;
 
-}
+  // With no grades there is nothing to average, so show dashes
+  if (grades.length === 0) {
+    averageEl.textContent = "–";
+    highestEl.textContent = "–";
+    lowestEl.textContent = "–";
+    return;
+  }
 
-const renderGrades = () => {
-    // Clearing the entire table body
-    row.innerHTML = "";
+  const scores = grades.map((grade) => grade.score);
+  const total = scores.reduce((sum, score) => sum + score, 0);
 
+  averageEl.textContent = (total / scores.length).toFixed(1);
+  highestEl.textContent = Math.max(...scores);
+  lowestEl.textContent = Math.min(...scores);
+};
+
+const render = () => {
+  tableBody.innerHTML = ""; // start fresh
+
+  grades.forEach((grade, index) => {
+    const letter = getLetter(grade.score);
     const row = document.createElement("tr");
     row.className = "grade-row border-t border-slate-100";
-    const spanTag = tableBody.querySelector("span");
-    const letter = spanTag.classList.add(`letter-${getLetter()}`)
-    // Need to figure out how to manipulate the letter grade here 
-    grades.forEach((grade) => {
-        const rowData = document.createElement("td");
-        rowData.textContent = `${grade.subject}`
-        row.prepend(rowData);
-    });
-}
-
-const addGrade = (subject, score, letter) => {
-    row.className = "grade-row border-t border-slate-100";
-    row.innerHTML =
-    `
-        <td class="px-4 py-3">${subject}</td>
-        <td class="px-4 py-3">${score}</td>
-        <td class="px-4 py-3"><span class="letter">${letter}</span></td>
-        <td class="px-4 py-3 text-right">
-            <button class="delete-btn text-red-500 hover:underline">Delete</button>
-        </td>
+    row.innerHTML = `
+      <td class="subject px-4 py-3"></td>
+      <td class="px-4 py-3">${grade.score}</td>
+      <td class="px-4 py-3"><span class="letter letter-${letter.toLowerCase()}">${letter}</span></td>
+      <td class="px-4 py-3 text-right">
+        <button class="delete-btn text-red-500 hover:underline" data-index="${index}">Delete</button>
+      </td>
     `;
-    tableBody.prepend(row);
-}
+    // textContent keeps typed text from being read as HTML
+    row.querySelector(".subject").textContent = grade.subject;
+    tableBody.append(row);
+  });
 
+  emptyState.classList.toggle("hidden", grades.length > 0);
+  renderStats();
+};
 
-
-
-renderGrades();
-// Event for Adding Rows to the table
-const gradeLetter = tableBody.querySelector(".letter");
+// Add
 form.addEventListener("submit", (e) => {
-    e.preventDefault();
+  e.preventDefault();
 
-    // Get input data from the page Form 
-    const formData = {
-        subject: subjectInput.value.trim(),
-        score: scoreInput.value.trim()
-    }
-    // Store Input data in Variables for data access
-    const userSubject = formData.subject;
-    const userScore = Number(formData.score);
+  const subject = subjectInput.value.trim();
+  const scoreText = scoreInput.value.trim();
+  const score = Number(scoreText);
 
+  const isValid = subject !== "" && scoreText !== "" && score >= 0 && score <= 100;
+  errorMsg.classList.toggle("hidden", isValid);
+  if (!isValid) return;
 
-})
+  grades.push({ subject, score });
+  render();
+  form.reset();
+  subjectInput.focus();
+});
 
-// Event for removing rows from table 
+// Delete one (one listener on the body handles every row)
 tableBody.addEventListener("click", (e) => {
-    const deleteBtn = e.target.closest("button");
-    if (!deleteBtn) return;
-    const targetRow = tableBody.querySelector("tr");
-    targetRow.remove();
-    console.log("delete button clicked")
-})
+  const deleteBtn = e.target.closest(".delete-btn");
+  if (!deleteBtn) return;
 
-// Object for storing creating new table row 
+  const indexToRemove = Number(deleteBtn.dataset.index);
+  grades = grades.filter((grade, index) => index !== indexToRemove);
+  render();
+});
 
-// 
-/* -----------Form Controls----------- */
+// Clear all
+clearBtn.addEventListener("click", () => {
+  grades = [];
+  render();
+});
 
-
-/* -----------Summary Controls----------- */
-
-
-/* -----------Result Controls----------- */
-
+render(); // draw the empty state on load
